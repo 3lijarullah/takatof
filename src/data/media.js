@@ -6,7 +6,7 @@
 export const BRAND = {
   name: 'تكاتف',
   nameLatin: 'TAKATOF',
-  tagline: 'معًا لتملّك أسهل',
+  tagline: 'نملكها معًا لبناء أحلامنا',
   /** قفل أفقي بلا العبارة — للهيدر والأماكن الضيقة */
   logoLockup: '/media/logo-lockup.png',
   /** القفل الكامل مع العبارة — للفوتر ولحظات العلامة */
