@@ -1,0 +1,193 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+/* =========================================================
+   تكاتف — Brand Design Tokens
+   ========================================================= */
+@theme {
+  --font-sans: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', sans-serif;
+
+  /* ---- العائلة الخضراء ---- */
+  --color-forest: #0e5b4f; /* الشعار والعناوين */
+  --color-primary: #25806e; /* CTA و active states */
+  --color-primary-dark: #1d6a5b;
+  --color-mint: #eaf5f1; /* خلفيات ناعمة وحالات النجاح */
+  --color-mint-deep: #d6ebe3;
+  --color-sand: #c8b28a; /* Accent محدود جدًا */
+  --color-sand-soft: #f3ece0;
+
+  /* ---- الأسطح ---- */
+  --color-warm: #faf9f6; /* الخلفية العامة */
+  --color-surface: #ffffff;
+
+  /* ---- النص والحدود ---- */
+  --color-ink: #17352f;
+  --color-muted: #66736f;
+  --color-line: #e4e9e6;
+
+  /* ---- حالات ---- */
+  --color-success: #25806e;
+  --color-success-soft: #eaf5f1;
+  --color-warn: #8a6320;
+  --color-warn-soft: #f7f0e3;
+
+  /* ---- الزوايا ---- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-warm);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.75;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.22;
+    font-weight: 600;
+    /* لا letter-spacing على العربية: يفصل الحروف المتصلة */
+    letter-spacing: 0;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--color-mint);
+    color: var(--color-forest);
+  }
+}
+
+@layer utilities {
+  /* أرقام بعرض ثابت — تُترك لخوارزمية الاتجاه ثنائي الاتجاه لتضعها في مكانها */
+  .num {
+    font-feature-settings: 'tnum' 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* للسلاسل الرقمية البحتة فقط مثل «2 / 6» و«15–20%» */
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* حافة تحاذي هامش الصفحة من جهة البداية فقط */
+  .edge-start {
+    padding-inline-start: max(1.25rem, calc((100vw - 1320px) / 2 + 1.25rem));
+  }
+
+  @media (min-width: 768px) {
+    .edge-start {
+      padding-inline-start: max(2.5rem, calc((100vw - 1320px) / 2 + 2.5rem));
+    }
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .safe-b {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  /* نمط الشعار: أفراد مترابطون — مجرّد وبشفافية منخفضة */
+  .weave {
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(37, 128, 110, 0.07) 0 2px, transparent 2px),
+      radial-gradient(circle at 70% 65%, rgba(37, 128, 110, 0.06) 0 2px, transparent 2px),
+      radial-gradient(circle at 45% 85%, rgba(200, 178, 138, 0.07) 0 2px, transparent 2px);
+    background-size: 120px 120px;
+  }
+}
+
+/* ---- Leaflet ---- */
+.leaflet-container {
+  background-color: #eceeea;
+  background-image:
+    linear-gradient(0deg, rgba(23, 53, 47, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 53, 47, 0.05) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(23, 53, 47, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 53, 47, 0.03) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    30px 30px,
+    30px 30px;
+  font-family: var(--font-sans);
+  outline: none;
+}
+
+.leaflet-control-attribution {
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  color: #8a938f !important;
+  direction: ltr;
+}
+
+.leaflet-control-attribution a {
+  color: #66736f !important;
+}
+
+.tk-pin {
+  background: transparent;
+  border: none;
+  position: relative;
+}
+
+.tk-pin > div {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
