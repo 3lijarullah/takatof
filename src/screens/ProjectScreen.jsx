@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, BedDouble, Car, Ruler, Building2 } from 'lucide-react'
+import { ArrowLeft, Ruler, Building2, House, LayoutGrid } from 'lucide-react'
 import AppHeader from '../components/app/AppHeader'
 import JourneyProgress from '../components/app/JourneyProgress'
 import Screen from '../components/app/Screen'
@@ -9,21 +9,30 @@ import Badge from '../components/ui/Badge'
 import FinancialSummary from '../components/app/FinancialSummary'
 import Accordion from '../components/ui/Accordion'
 import Button from '../components/ui/Button'
-import { PROJECT, FINANCIALS, projectNameFor } from '../data/project'
+import {
+  PROJECT,
+  FINANCIALS,
+  projectNameFor,
+  UNIT_TIERS,
+  USER_TIER,
+  tierById,
+} from '../data/project'
 import { PROJECT_GALLERY } from '../data/media'
 import { useJourney } from '../lib/journeyStore'
 import { num, sar } from '../lib/format'
 
 const UNIT_FACTS = [
   { icon: Ruler, value: `${PROJECT.unit.area} م²`, label: 'مساحة الشقة' },
-  { icon: BedDouble, value: `${PROJECT.unit.rooms} غرف`, label: 'غرف النوم' },
-  { icon: Car, value: `${PROJECT.unit.parking}`, label: 'مواقف خاصة' },
+  { icon: House, value: `${PROJECT.totalUnits} شقق`, label: 'وحدات المشروع' },
   { icon: Building2, value: `${PROJECT.floors} أدوار`, label: 'ارتفاع المبنى' },
+  { icon: LayoutGrid, value: `${PROJECT.builtUpArea} م²`, label: 'مسطحات البناء' },
 ]
 
 export default function ProjectScreen() {
   const { land, developer } = useJourney()
   const [shot, setShot] = useState(PROJECT_GALLERY[0].slot)
+  const [tierId, setTierId] = useState(USER_TIER)
+  const tier = tierById(tierId)
 
   const cta = (
     <Button to="/app/review" size="lg" full className="group">
@@ -94,24 +103,57 @@ export default function ProjectScreen() {
             ))}
           </div>
 
-          <div className="mt-4 rounded-[12px] border border-line bg-white px-6 py-5">
-            <h3 className="text-[0.9375rem] font-semibold text-ink">داخل الشقة</h3>
-            <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
-              {PROJECT.unit.features.join(' · ')}
-            </p>
-            <h3 className="mt-5 text-[0.9375rem] font-semibold text-ink">في المشروع</h3>
-            <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
-              {PROJECT.unit.shared.join(' · ')}
-            </p>
-          </div>
+          <p className="mt-4 rounded-[12px] border border-line bg-white px-6 py-5 text-[0.9375rem] leading-relaxed text-muted">
+            التصميم الداخلي وتوزيع الغرف يُعتمدان مع المطور بعد اختيار المجموعة له، ويُعرض المخطط
+            هنا قبل مرحلة المراجعة.
+          </p>
         </section>
 
         {/* الملخص المالي */}
         <section className="mt-9">
           <h2 className="text-[1.25rem] font-semibold text-ink">الملخص المالي</h2>
-          <div className="mt-4">
-            <FinancialSummary />
+
+          <div className="mt-4 rounded-[12px] border border-line bg-white p-2">
+            <div className="px-3 pb-2 pt-1 text-[0.8125rem] text-muted">
+              اعرض السعر حسب الفئة داخل المشروع
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {UNIT_TIERS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTierId(t.id)}
+                  aria-pressed={tierId === t.id}
+                  className={
+                    'min-h-[2.75rem] rounded-[10px] px-2 py-2 text-[0.8125rem] font-medium transition-colors ' +
+                    (tierId === t.id
+                      ? 'bg-primary text-white'
+                      : 'bg-mint/60 text-muted hover:bg-mint hover:text-forest')
+                  }
+                >
+                  {t.shortLabel}
+                  {t.id === USER_TIER ? (
+                    <span className="mt-0.5 block text-[0.6875rem] font-normal opacity-80">
+                      فئتك
+                    </span>
+                  ) : (
+                    <span className="mt-0.5 block text-[0.6875rem] font-normal opacity-70">
+                      <span className="num">{t.count}</span>{' '}
+                      {t.count === 1 ? 'وحدة' : 'وحدتان'}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
+
+          <div className="mt-3">
+            <FinancialSummary tierId={tierId} />
+          </div>
+
+          <p className="mt-3 rounded-[12px] bg-mint px-4 py-3.5 text-[0.875rem] leading-relaxed text-forest">
+            {tier.note}
+          </p>
 
           <Accordion className="mt-4" title="عرض تفاصيل التكلفة" subtitle="مما تتكون تكلفة شقتك">
             <ul className="divide-y divide-line">
@@ -137,8 +179,9 @@ export default function ProjectScreen() {
             </ul>
 
             <p className="mt-5 rounded-[12px] bg-mint px-4 py-3.5 text-[0.875rem] leading-relaxed text-forest">
-              أقل بـ <span className="num font-bold">{sar(FINANCIALS.savings)}</span> من متوسط سعر
-              شقة مماثلة في السوق، لأن المجموعة اشترت الأرض وتعاقدت مع المطور مباشرة بلا هامش وسيط.
+              أقل بـ <span className="num font-bold">{sar(FINANCIALS.savings)}</span> من سعر شقة
+              مماثلة في نفس الحي والمربع وبنفس المساحة، لأن المجموعة اشترت الأرض وتعاقدت مع المطور
+              مباشرة بلا هامش وسيط.
             </p>
           </Accordion>
         </section>

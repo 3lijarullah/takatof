@@ -5,6 +5,7 @@ import ProblemSection from '../components/landing/ProblemSection'
 import JourneyTimeline from '../components/landing/JourneyTimeline'
 import ValueProps from '../components/landing/ValueProps'
 import ProductPreview from '../components/landing/ProductPreview'
+import ModelSection from '../components/landing/ModelSection'
 import ProjectsSection from '../components/landing/ProjectsSection'
 import FinalCTA from '../components/landing/FinalCTA'
 import Footer from '../components/landing/Footer'
@@ -27,6 +28,7 @@ export default function Landing() {
         <JourneyTimeline />
         <ValueProps />
         <ProductPreview />
+        <ModelSection />
         <ProjectsSection />
         <FinalCTA />
       </main>
